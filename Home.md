@@ -159,9 +159,50 @@
 
 ## 常见需求原理解析
 
-* 导航栏半透明效果
+1.  导航栏半透明效果
 * * 默认情况下,在有UINavigationBar存在时,系统为了防止UIScrollView被遮挡,其contentInset和scrollIndicatorInsets属性都会被设置为UIEdgeInsetsMake(64, 0, 0, 0);在有UITabBar存在时,系统为了防止UIScrollView被遮挡,其contentInset和scrollIndicatorInsets属性都会被设置为UIEdgeInsetsMake(0, 0, 49, 0)
 
 * * 因此,为了使用此种半透明效果,可以直接将UIScrollView的frame设置为整个屏幕的大小
 * * 注1: 系统只在UIScrollView是控制器视图的第0个子视图时才会自动修改contentInset和scrollIndicatorInsets属性
 * * 注2: 如果不想让系统自动修改contentInset和scrollIndicatorInsets属性,可以设置self.automaticallyAdjustsScrollViewInsets = NO
+
+2. 控件悬停
+* * 方式一: 在悬停位置放置一个与待悬停控件相同的控件,通过-scrollViewDidScroll:代理方法跟踪contentOffset的的变化,当不满足悬停条件时,将该控件hidden属性设置为YES;当满足悬停条件时,将该控件hidden属性设置为NO
+
+* * 方式二: 通过-scrollViewDidScroll:代理方法跟踪contentOffset的的变化,当不满足悬停条件时,待悬停控件属于UIScrollView的子视图,当满足悬停条件时,待悬停控件属于UIScrollView的父视图的子视图
+
+// 以"方式二"为例
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView
+{
+   if (scrollView.contentOffset.y >= 100)
+   {
+       CGRect rect = label.frame;
+       rect.origin.y = 0;
+       label.frame = rect;
+
+       [self.view addSubview:label];
+   }
+   else
+   {
+       CGRect rect = label.frame;
+       rect.origin.y = 100;
+       label.frame = rect;
+
+       [scrollView addSubview:label];
+   }
+}
+
+3. 下拉头部图片放大
+* * 通过-scrollViewDidScroll:代理方法跟踪contentOffset的的变化,根据contentOffset动态设置图片的缩放比例
+
+// 以"动态修改图片缩放比例于1倍和2倍之间"为例
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView
+{
+   CGFloat scale = 1 - (scrollView.contentOffset.y / 100);
+   scale = (scale >= 1) ? scale : 1;
+   scale = (scale <= 2) ? scale : 2;
+   imageView.transform = CGAffineTransformMakeScale(scale, scale);
+}
+
+4.图片无限轮播
+* * 在已知图片数组有N个元素前提下,在UIScrollView中创建N+2个UIImageView,其中第1个至第N个图片为真实内容,第0个与第N个一样,第N+1个与第1个一样,通过-scrollViewDidScroll:代理方法跟踪contentOffset的的变化,在滑动到首尾两个图片处直接设置contentOffset到真实图片处即可
