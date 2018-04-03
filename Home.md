@@ -207,5 +207,4 @@
 4.图片无限轮播
 * * 在已知图片数组有N个元素前提下,在UIScrollView中创建N+2个UIImageView,其中第1个至第N个图片为真实内容,第0个与第N个一样,第N+1个与第1个一样,通过-scrollViewDidScroll:代理方法跟踪contentOffset的的变化,在滑动到首尾两个图片处直接设置contentOffset到真实图片处即可
 
-
-[本文来源：](https://www.jianshu.com/p/ba88e12eddc2)
+[本文来源简书：https://www.jianshu.com/p/ba88e12eddc2](https://www.jianshu.com/p/ba88e12eddc2)
