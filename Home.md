@@ -85,3 +85,75 @@
 // 在UIScrollView的子类中重写该方法,用于返回是否取消已经传递给子视图的事件,默认当子视图是UIControl时返回NO,否则返回YES(注: 该方法被调用的前提是canCancelContentTouches = YES)
 * - (BOOL)touchesShouldCancelInContentView:(UIView *)view;
 
+## 缩放相关
+
+* 两个手指进行缩放操作时,调整内容视图的偏移量和缩放比例(注: 两个手指操作结束后,有可能仍然有一个手指在操作,这时不会将事件传递给子视图)
+// 最小缩放比例,默认为1.0
+* @property(nonatomic) CGFloat minimumZoomScale;
+
+// 最大缩放比例,默认为1.0(必须大于minimumZoomScale才能正常工作)
+* @property(nonatomic) CGFloat maximumZoomScale;
+
+// 缩放比例,默认为1.0
+* @property(nonatomic) CGFloat zoomScale;
+
+// 设置缩放比例
+* - (void)setZoomScale:(CGFloat)scale animated:(BOOL)animated;
+
+// 缩放到指定区域
+* - (void)zoomToRect:(CGRect)rect animated:(BOOL)animated;
+
+// 是否允许触底反弹,默认为YES
+* @property(nonatomic) BOOL bouncesZoom;
+
+// 返回是否正在缩放
+* @property(nonatomic,readonly,getter=isZooming) BOOL zooming;
+
+// 返回是否正在触底反弹
+* @property(nonatomic,readonly,getter=isZoomBouncing) BOOL zoomBouncing;
+
+## 键盘相关
+// 隐藏键盘模式,默认为UIScrollViewKeyboardDismissModeNone(不隐藏键盘),其余可选项为UIScrollViewKeyboardDismissModeOnDrag(当拖拽scrollView时隐藏键盘)和UIScrollViewKeyboardDismissModeInteractive(当拖拽键盘上方时隐藏键盘)
+* @property(nonatomic) UIScrollViewKeyboardDismissMode keyboardDismissMode;
+
+## 代理-滑动相关
+// 当scrollView的contentOffset发生变化时调用
+* - (void)scrollViewDidScroll:(UIScrollView *)scrollView;
+
+// 将要开始拖拽时调用(注: 该方法可能需要先滑动一段时间或距离才会被调用)
+* - (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView;
+
+// 当用户停止拖拽时调用(注: 应用程序可以通过修改targetContentOffset参数的值来调整内容视图content view停止的位置)
+* - (void)scrollViewWillEndDragging:(UIScrollView *)scrollView withVelocity:(CGPoint)velocity targetContentOffset:(inout CGPoint *)targetContentOffset;
+
+// 当用户停止拖拽时调用(注: 如果内容视图content view在停止拖拽后继续移动,则decelerate参数为YES)
+* - (void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate;
+
+// 将要开始减速时调用(仅当停止拖拽后继续移动时才会被调用)
+* - (void)scrollViewWillBeginDecelerating:(UIScrollView *)scrollView;
+
+// 已经结束减速时调用(仅当停止拖拽后继续移动时才会被调用)
+* - (void)scrollViewDidEndDecelerating:(UIScrollView *)scrollView;
+
+// 返回是否允许点击状态栏让scrollView滑动到顶部,如果未实现该方法,则默认为YES(仅当scrollsToTop属性为YES时才调用)
+* - (BOOL)scrollViewShouldScrollToTop:(UIScrollView *)scrollView;
+
+// 当scrollView已经滑动到顶部时调用(仅当点击状态栏让scrollView滑动到顶部才调用)
+* - (void)scrollViewDidScrollToTop:(UIScrollView *)scrollView;
+
+// 当-setContentOffset:animated:/-scrollRectVisible:animated:方法动画结束时调用(仅当animated设置为YES时才调用)
+* - (void)scrollViewDidEndScrollingAnimation:(UIScrollView *)scrollView;
+
+## 代理-缩放相关
+// 当缩放比例更改时调用
+* - (void)scrollViewDidZoom:(UIScrollView *)scrollView;
+
+// 参与缩放的子视图
+* - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView;
+
+// 将要开始缩放时调用
+* - (void)scrollViewWillBeginZooming:(UIScrollView *)scrollView withView:(UIView *)view;
+
+// 已经结束缩放时调用
+* - (void)scrollViewDidEndZooming:(UIScrollView *)scrollView withView:(UIView *)view atScale:(CGFloat)scale;
+
