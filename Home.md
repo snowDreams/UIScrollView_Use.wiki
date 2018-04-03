@@ -3,10 +3,10 @@
 可滑动展示超出屏幕大小的部分，常用的UITableView、UICollectionView、UITextView、UIWebView都是继承或使用的其原理。
 
 ## 属性与方法
-// 内容视图的大小,默认为CGSizeZero
-* @property(nonatomic) CGSize contentSize;
+ // 内容视图的大小,默认为CGSizeZero
+ * @property(nonatomic) CGSize contentSize;
 
-// 为内容视图周围增加可滚动区域,默认为UIEdgeInsetsZero
+ // 为内容视图周围增加可滚动区域,默认为UIEdgeInsetsZero
 * @property(nonatomic) UIEdgeInsets contentInset;
 
 // 内容视图的原点相对于scrollView的原点的偏移量(左上方向偏移为正数),默认为CGPointZero
@@ -64,7 +64,7 @@
 1. 当倒计时结束时,如果用户的手指位置没有改变,则调用自身的-touchesShouldBegin:withEvent:inContentView:方法询问是否将事件传递给对应的子视图(如果返回NO,则该事件不会传递给对应的子视图,如果返回YES,则该事件会传递给对应的子视图,默认为YES)
 1. 当事件被传递给子视图后,如果手指位置又发生了移动,则调用自身的-touchesShouldCancelInContentView:方法询问是否取消已经传递给子视图的事件
 
-// 返回是否用户已经触碰了内容视图准备进行滑动(注: 该值被设置为YES的时候可能用户只是触碰了内容视图,但是并没有开始进行滑动)
+ // 返回是否用户已经触碰了内容视图准备进行滑动(注: 该值被设置为YES的时候可能用户只是触碰了内容视图,但是并没有开始进行滑动)
 * @property(nonatomic,readonly,getter=isTracking) BOOL tracking;
 
 // 返回是否用户已经开始滑动内容视图(注: 该值被设置为YES之前可能需要先滑动一段时间或距离)
@@ -157,3 +157,11 @@
 // 已经结束缩放时调用
 * - (void)scrollViewDidEndZooming:(UIScrollView *)scrollView withView:(UIView *)view atScale:(CGFloat)scale;
 
+## 常见需求原理解析
+
+* 导航栏半透明效果
+* * 默认情况下,在有UINavigationBar存在时,系统为了防止UIScrollView被遮挡,其contentInset和scrollIndicatorInsets属性都会被设置为UIEdgeInsetsMake(64, 0, 0, 0);在有UITabBar存在时,系统为了防止UIScrollView被遮挡,其contentInset和scrollIndicatorInsets属性都会被设置为UIEdgeInsetsMake(0, 0, 49, 0)
+
+* * 因此,为了使用此种半透明效果,可以直接将UIScrollView的frame设置为整个屏幕的大小
+* * 注1: 系统只在UIScrollView是控制器视图的第0个子视图时才会自动修改contentInset和scrollIndicatorInsets属性
+* * 注2: 如果不想让系统自动修改contentInset和scrollIndicatorInsets属性,可以设置self.automaticallyAdjustsScrollViewInsets = NO
